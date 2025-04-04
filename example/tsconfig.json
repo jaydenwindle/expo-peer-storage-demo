@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "expo-peer-storage": ["../src/index"],
+      "expo-peer-storage/*": ["../src/*"]
+    }
+  }
+}
