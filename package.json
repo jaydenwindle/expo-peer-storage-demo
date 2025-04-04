@@ -6,6 +6,10 @@
   "types": "build/index.d.ts",
   "scripts": {
     "build": "expo-module build",
+    "compile:ios": "./scripts/compile.sh",
+    "generate:ios": "./scripts/generate-bindings.sh",
+    "create-framework": "./scripts/create-framework.sh",
+    "build:ios": "yarn compile:ios && yarn generate:ios && yarn create-framework",
     "clean": "expo-module clean",
     "lint": "expo-module lint",
     "test": "expo-module test",

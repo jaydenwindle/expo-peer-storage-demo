@@ -1,0 +1,4 @@
+module PeerStorageFFI {
+    header "PeerStorageFFI.h"
+    export *
+}
