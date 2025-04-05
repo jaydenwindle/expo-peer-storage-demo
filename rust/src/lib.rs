@@ -1,72 +1,109 @@
 uniffi::setup_scaffolding!();
 
+use core::{error, fmt};
+
 use iroh::{Endpoint, protocol::Router};
 use iroh_blobs::{ALPN, net_protocol::Blobs};
 use std::sync::OnceLock;
-use tokio::{
-    sync::{Mutex, oneshot},
-    task::JoinHandle,
-};
+use tokio::{runtime::Runtime, sync::Mutex};
 
-static ROUTER_HANDLE: OnceLock<Mutex<Option<JoinHandle<()>>>> = OnceLock::new();
-static ROUTER_STOP: OnceLock<Mutex<Option<oneshot::Sender<()>>>> = OnceLock::new();
+static GLOBAL_RUNTIME: OnceLock<Runtime> = OnceLock::new();
 
-#[uniffi::export]
-pub async fn start() {
-    // Panic if the server is already running.
-    if ROUTER_HANDLE.get().is_some() {
-        panic!("Server already started");
+fn get_global_runtime() -> &'static Runtime {
+    GLOBAL_RUNTIME.get_or_init(|| Runtime::new().expect("Failed to create Tokio runtime"))
+}
+
+#[derive(Debug, uniffi::Object)]
+pub enum PeerStorageError {
+    EndpointError(String),
+    RouterError(String),
+}
+
+impl fmt::Display for PeerStorageError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PeerStorageError::EndpointError(msg) => write!(f, "Endpoint error: {}", msg),
+            PeerStorageError::RouterError(msg) => write!(f, "Router error: {}", msg),
+        }
     }
+}
 
-    // Bind the endpoint or panic.
-    let endpoint = Endpoint::builder()
-        .discovery_n0()
-        .bind()
-        .await
-        .expect("failed to bind endpoint");
-
-    let blobs = Blobs::memory().build(&endpoint);
-    let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
-
-    let router_fut = async move {
-        // Spawn the router or panic.
-        let router = Router::builder(endpoint)
-            .accept(ALPN, blobs.clone())
-            .spawn()
-            .await
-            .expect("failed to spawn router");
-        // Wait for shutdown signal.
-        let _ = shutdown_rx.await;
-        router.shutdown().await.expect("failed to shutdown router");
-    };
-
-    // Spawn the router future.
-    let handle = tokio::spawn(router_fut);
-
-    ROUTER_HANDLE
-        .set(Mutex::new(Some(handle)))
-        .expect("failed to set router handle");
-
-    ROUTER_STOP
-        .set(Mutex::new(Some(shutdown_tx)))
-        .expect("failed to set shutdown sender");
+#[derive(Debug, uniffi::Object)]
+pub struct PeerStorageClient {
+    router: Mutex<Option<Router>>,
 }
 
 #[uniffi::export]
-pub async fn stop() {
-    // If we have a shutdown sender, send the shutdown signal.
-    if let Some(mutex_tx) = ROUTER_STOP.get() {
-        let mut tx_opt = mutex_tx.lock().await;
-        if let Some(tx) = tx_opt.take() {
-            let _ = tx.send(());
+impl PeerStorageClient {
+    #[uniffi::constructor]
+    pub fn new() -> Self {
+        Self {
+            router: Mutex::new(None),
         }
     }
 
-    // Await the background router task.
-    if let Some(mutex_handle) = ROUTER_HANDLE.get() {
-        let mut handle_opt = mutex_handle.lock().await;
-        if let Some(handle) = handle_opt.take() {
-            handle.await.expect("failed to await router handle");
+    /// The inner async implementation for starting the router.
+    async fn inner_start(&self) -> Result<(), PeerStorageError> {
+        let endpoint = Endpoint::builder()
+            .discovery_n0()
+            .bind()
+            .await
+            .map_err(|e| PeerStorageError::EndpointError(e.to_string()))?;
+
+        let blobs = Blobs::memory().build(&endpoint);
+
+        let router = iroh::protocol::Router::builder(endpoint)
+            .accept(iroh_blobs::ALPN, blobs.clone())
+            .spawn()
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        let mut guard = self.router.lock().await;
+        *guard = Some(router);
+        Ok(())
+    }
+
+    /// Starts the router process.
+    ///
+    /// This async method creates the endpoint, initializes the in‑memory blobs protocol,
+    /// and spawns the router that handles blob connections.
+    ///
+    /// # Errors
+    ///
+    /// Returns a `PeerStorageError` if any step fails.
+    pub async fn start(&self) -> Result<(), PeerStorageError> {
+        // If no runtime is running, we use our global runtime.
+        if tokio::runtime::Handle::try_current().is_err() {
+            get_global_runtime().block_on(self.inner_start())
+        } else {
+            self.inner_start().await
+        }
+    }
+
+    /// The inner async implementation for stopping the router.
+    async fn inner_stop(&self) -> Result<(), PeerStorageError> {
+        let mut guard = self.router.lock().await;
+        if let Some(router) = guard.take() {
+            router
+                .shutdown()
+                .await
+                .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+        }
+        Ok(())
+    }
+
+    /// Shuts down the router process.
+    ///
+    /// This async method gracefully shuts down the router that was started.
+    ///
+    /// # Errors
+    ///
+    /// Returns a `PeerStorageError` if shutdown fails.
+    pub async fn stop(&self) -> Result<(), PeerStorageError> {
+        if tokio::runtime::Handle::try_current().is_err() {
+            get_global_runtime().block_on(self.inner_stop())
+        } else {
+            self.inner_stop().await
         }
     }
 }

@@ -251,21 +251,55 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureStr
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CLONE_PEERSTORAGECLIENT
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CLONE_PEERSTORAGECLIENT
+void*_Nonnull uniffi_peer_storage_fn_clone_peerstorageclient(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FREE_PEERSTORAGECLIENT
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FREE_PEERSTORAGECLIENT
+void uniffi_peer_storage_fn_free_peerstorageclient(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CONSTRUCTOR_PEERSTORAGECLIENT_NEW
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CONSTRUCTOR_PEERSTORAGECLIENT_NEW
+void*_Nonnull uniffi_peer_storage_fn_constructor_peerstorageclient_new(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_INNER_START
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_INNER_START
+uint64_t uniffi_peer_storage_fn_method_peerstorageclient_inner_start(void*_Nonnull ptr
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_INNER_STOP
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_INNER_STOP
+uint64_t uniffi_peer_storage_fn_method_peerstorageclient_inner_stop(void*_Nonnull ptr
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_START
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_START
+uint64_t uniffi_peer_storage_fn_method_peerstorageclient_start(void*_Nonnull ptr
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_STOP
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_METHOD_PEERSTORAGECLIENT_STOP
+uint64_t uniffi_peer_storage_fn_method_peerstorageclient_stop(void*_Nonnull ptr
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CLONE_PEERSTORAGEERROR
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_CLONE_PEERSTORAGEERROR
+void*_Nonnull uniffi_peer_storage_fn_clone_peerstorageerror(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FREE_PEERSTORAGEERROR
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FREE_PEERSTORAGEERROR
+void uniffi_peer_storage_fn_free_peerstorageerror(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_GREET
 #define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_GREET
 RustBuffer uniffi_peer_storage_fn_func_greet(RustBuffer who, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_START
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_START
-uint64_t uniffi_peer_storage_fn_func_start(void
-    
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_STOP
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_STOP
-uint64_t uniffi_peer_storage_fn_func_stop(void
-    
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_PEER_STORAGE_RUSTBUFFER_ALLOC
@@ -554,15 +588,33 @@ uint16_t uniffi_peer_storage_checksum_func_greet(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_START
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_START
-uint16_t uniffi_peer_storage_checksum_func_start(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_INNER_START
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_INNER_START
+uint16_t uniffi_peer_storage_checksum_method_peerstorageclient_inner_start(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_STOP
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_STOP
-uint16_t uniffi_peer_storage_checksum_func_stop(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_INNER_STOP
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_INNER_STOP
+uint16_t uniffi_peer_storage_checksum_method_peerstorageclient_inner_stop(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_START
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_START
+uint16_t uniffi_peer_storage_checksum_method_peerstorageclient_start(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_STOP
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_STOP
+uint16_t uniffi_peer_storage_checksum_method_peerstorageclient_stop(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_CONSTRUCTOR_PEERSTORAGECLIENT_NEW
+#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_CONSTRUCTOR_PEERSTORAGECLIENT_NEW
+uint16_t uniffi_peer_storage_checksum_constructor_peerstorageclient_new(void
     
 );
 #endif

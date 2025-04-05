@@ -26,6 +26,27 @@ public class ExpoPeerStorageModule: Module {
     // Defines a JavaScript function that always returns a Promise and whose native code
     // is by default dispatched on the different thread than the JavaScript runtime runs on.
     AsyncFunction("setValueAsync") { (value: String) in
+      print("initializing peer storage client")
+      // Create a new PeerStorageClient using the generated convenience initializer.
+      let client = PeerStorageClient()
+      
+      print("initialized peer storage client")
+
+      do {
+          // Start the router process. This calls the underlying Rust code via UniFFI.
+          try await client.start()
+          print("Router started successfully.")
+          
+          // You can perform any additional tasks here while the router is running.
+          
+          // Stop the router process, gracefully shutting it down.
+          try await client.stop()
+          print("Router stopped successfully.")
+      } catch {
+          // Handle any errors thrown during start or stop.
+          print("An error occurred: \(error)")
+      }
+
       // Send an event to JavaScript.
       self.sendEvent("onChange", [
         "value": value

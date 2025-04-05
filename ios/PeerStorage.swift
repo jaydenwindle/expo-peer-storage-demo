@@ -437,6 +437,413 @@ fileprivate struct FfiConverterString: FfiConverter {
         writeBytes(&buf, value.utf8)
     }
 }
+
+
+
+
+public protocol PeerStorageClientProtocol: AnyObject, Sendable {
+    
+    /**
+     * The inner async implementation for starting the router.
+     */
+    func innerStart() async throws 
+    
+    /**
+     * The inner async implementation for stopping the router.
+     */
+    func innerStop() async throws 
+    
+    /**
+     * Starts the router process.
+     *
+     * This async method creates the endpoint, initializes the in‑memory blobs protocol,
+     * and spawns the router that handles blob connections.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any step fails.
+     */
+    func start() async throws 
+    
+    /**
+     * Shuts down the router process.
+     *
+     * This async method gracefully shuts down the router that was started.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if shutdown fails.
+     */
+    func stop() async throws 
+    
+}
+open class PeerStorageClient: PeerStorageClientProtocol, @unchecked Sendable {
+    fileprivate let pointer: UnsafeMutableRawPointer!
+
+    /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoPointer {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
+        self.pointer = pointer
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noPointer: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing [Pointer] the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noPointer: NoPointer) {
+        self.pointer = nil
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiClonePointer() -> UnsafeMutableRawPointer {
+        return try! rustCall { uniffi_peer_storage_fn_clone_peerstorageclient(self.pointer, $0) }
+    }
+public convenience init() {
+    let pointer =
+        try! rustCall() {
+    uniffi_peer_storage_fn_constructor_peerstorageclient_new($0
+    )
+}
+    self.init(unsafeFromRawPointer: pointer)
+}
+
+    deinit {
+        guard let pointer = pointer else {
+            return
+        }
+
+        try! rustCall { uniffi_peer_storage_fn_free_peerstorageclient(pointer, $0) }
+    }
+
+    
+
+    
+    /**
+     * The inner async implementation for starting the router.
+     */
+open func innerStart()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_inner_start(
+                    self.uniffiClonePointer()
+                    
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_void,
+            completeFunc: ffi_peer_storage_rust_future_complete_void,
+            freeFunc: ffi_peer_storage_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+    /**
+     * The inner async implementation for stopping the router.
+     */
+open func innerStop()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_inner_stop(
+                    self.uniffiClonePointer()
+                    
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_void,
+            completeFunc: ffi_peer_storage_rust_future_complete_void,
+            freeFunc: ffi_peer_storage_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+    /**
+     * Starts the router process.
+     *
+     * This async method creates the endpoint, initializes the in‑memory blobs protocol,
+     * and spawns the router that handles blob connections.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any step fails.
+     */
+open func start()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_start(
+                    self.uniffiClonePointer()
+                    
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_void,
+            completeFunc: ffi_peer_storage_rust_future_complete_void,
+            freeFunc: ffi_peer_storage_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+    /**
+     * Shuts down the router process.
+     *
+     * This async method gracefully shuts down the router that was started.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if shutdown fails.
+     */
+open func stop()async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_stop(
+                    self.uniffiClonePointer()
+                    
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_void,
+            completeFunc: ffi_peer_storage_rust_future_complete_void,
+            freeFunc: ffi_peer_storage_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePeerStorageClient: FfiConverter {
+
+    typealias FfiType = UnsafeMutableRawPointer
+    typealias SwiftType = PeerStorageClient
+
+    public static func lift(_ pointer: UnsafeMutableRawPointer) throws -> PeerStorageClient {
+        return PeerStorageClient(unsafeFromRawPointer: pointer)
+    }
+
+    public static func lower(_ value: PeerStorageClient) -> UnsafeMutableRawPointer {
+        return value.uniffiClonePointer()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PeerStorageClient {
+        let v: UInt64 = try readInt(&buf)
+        // The Rust code won't compile if a pointer won't fit in a UInt64.
+        // We have to go via `UInt` because that's the thing that's the size of a pointer.
+        let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: v))
+        if (ptr == nil) {
+            throw UniffiInternalError.unexpectedNullPointer
+        }
+        return try lift(ptr!)
+    }
+
+    public static func write(_ value: PeerStorageClient, into buf: inout [UInt8]) {
+        // This fiddling is because `Int` is the thing that's the same size as a pointer.
+        // The Rust code won't compile if a pointer won't fit in a `UInt64`.
+        writeInt(&buf, UInt64(bitPattern: Int64(Int(bitPattern: lower(value)))))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageClient_lift(_ pointer: UnsafeMutableRawPointer) throws -> PeerStorageClient {
+    return try FfiConverterTypePeerStorageClient.lift(pointer)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageClient_lower(_ value: PeerStorageClient) -> UnsafeMutableRawPointer {
+    return FfiConverterTypePeerStorageClient.lower(value)
+}
+
+
+
+
+
+
+public protocol PeerStorageErrorProtocol: AnyObject, Sendable {
+    
+}
+open class PeerStorageError: PeerStorageErrorProtocol, @unchecked Sendable {
+    fileprivate let pointer: UnsafeMutableRawPointer!
+
+    /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoPointer {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
+        self.pointer = pointer
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noPointer: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing [Pointer] the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noPointer: NoPointer) {
+        self.pointer = nil
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiClonePointer() -> UnsafeMutableRawPointer {
+        return try! rustCall { uniffi_peer_storage_fn_clone_peerstorageerror(self.pointer, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        guard let pointer = pointer else {
+            return
+        }
+
+        try! rustCall { uniffi_peer_storage_fn_free_peerstorageerror(pointer, $0) }
+    }
+
+    
+
+    
+
+}
+extension PeerStorageError: Swift.Error {}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePeerStorageError: FfiConverter {
+
+    typealias FfiType = UnsafeMutableRawPointer
+    typealias SwiftType = PeerStorageError
+
+    public static func lift(_ pointer: UnsafeMutableRawPointer) throws -> PeerStorageError {
+        return PeerStorageError(unsafeFromRawPointer: pointer)
+    }
+
+    public static func lower(_ value: PeerStorageError) -> UnsafeMutableRawPointer {
+        return value.uniffiClonePointer()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PeerStorageError {
+        let v: UInt64 = try readInt(&buf)
+        // The Rust code won't compile if a pointer won't fit in a UInt64.
+        // We have to go via `UInt` because that's the thing that's the size of a pointer.
+        let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: v))
+        if (ptr == nil) {
+            throw UniffiInternalError.unexpectedNullPointer
+        }
+        return try lift(ptr!)
+    }
+
+    public static func write(_ value: PeerStorageError, into buf: inout [UInt8]) {
+        // This fiddling is because `Int` is the thing that's the same size as a pointer.
+        // The Rust code won't compile if a pointer won't fit in a `UInt64`.
+        writeInt(&buf, UInt64(bitPattern: Int64(Int(bitPattern: lower(value)))))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageError_lift(_ pointer: UnsafeMutableRawPointer) throws -> PeerStorageError {
+    return try FfiConverterTypePeerStorageError.lift(pointer)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageError_lower(_ value: PeerStorageError) -> UnsafeMutableRawPointer {
+    return FfiConverterTypePeerStorageError.lower(value)
+}
+
+
+
+
+extension PeerStorageError: Foundation.LocalizedError {
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+}
+
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePeerStorageError__as_error: FfiConverterRustBuffer {
+    public static func lift(_ buf: RustBuffer) throws -> PeerStorageError {
+        var reader = createReader(data: Data(rustBuffer: buf))
+        return try FfiConverterTypePeerStorageError.read(from: &reader)
+    }
+
+    public static func lower(_ value: PeerStorageError) -> RustBuffer {
+        fatalError("not implemented")
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PeerStorageError {
+        fatalError("not implemented")
+    }
+
+    public static func write(_ value: PeerStorageError, into buf: inout [UInt8]) {
+        fatalError("not implemented")
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageError__as_error_lift(_ buf: RustBuffer) throws -> PeerStorageError {
+    return try FfiConverterTypePeerStorageError__as_error.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePeerStorageError__as_error_lower(_ value: PeerStorageError) -> RustBuffer {
+    return FfiConverterTypePeerStorageError__as_error.lower(value)
+}
 private let UNIFFI_RUST_FUTURE_POLL_READY: Int8 = 0
 private let UNIFFI_RUST_FUTURE_POLL_MAYBE_READY: Int8 = 1
 
@@ -490,36 +897,6 @@ public func greet(who: String) -> String  {
     )
 })
 }
-public func start()async   {
-    return
-        try!  await uniffiRustCallAsync(
-            rustFutureFunc: {
-                uniffi_peer_storage_fn_func_start(
-                )
-            },
-            pollFunc: ffi_peer_storage_rust_future_poll_void,
-            completeFunc: ffi_peer_storage_rust_future_complete_void,
-            freeFunc: ffi_peer_storage_rust_future_free_void,
-            liftFunc: { $0 },
-            errorHandler: nil
-            
-        )
-}
-public func stop()async   {
-    return
-        try!  await uniffiRustCallAsync(
-            rustFutureFunc: {
-                uniffi_peer_storage_fn_func_stop(
-                )
-            },
-            pollFunc: ffi_peer_storage_rust_future_poll_void,
-            completeFunc: ffi_peer_storage_rust_future_complete_void,
-            freeFunc: ffi_peer_storage_rust_future_free_void,
-            liftFunc: { $0 },
-            errorHandler: nil
-            
-        )
-}
 
 private enum InitializationResult {
     case ok
@@ -539,10 +916,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_peer_storage_checksum_func_greet() != 9468) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_peer_storage_checksum_func_start() != 29371) {
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_inner_start() != 63493) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_peer_storage_checksum_func_stop() != 57704) {
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_inner_stop() != 41732) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_start() != 7415) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_stop() != 46223) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_peer_storage_checksum_constructor_peerstorageclient_new() != 38952) {
         return InitializationResult.apiChecksumMismatch
     }
 
