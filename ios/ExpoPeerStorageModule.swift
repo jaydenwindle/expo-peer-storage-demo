@@ -40,8 +40,8 @@ public class ExpoPeerStorageModule: Module {
           // You can perform any additional tasks here while the router is running.
           
           // Stop the router process, gracefully shutting it down.
-          try await client.stop()
-          print("Router stopped successfully.")
+          // try await client.stop()
+          // print("Router stopped successfully.")
       } catch {
           // Handle any errors thrown during start or stop.
           print("An error occurred: \(error)")

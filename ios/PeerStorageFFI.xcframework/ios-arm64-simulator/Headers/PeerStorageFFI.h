@@ -297,11 +297,6 @@ void*_Nonnull uniffi_peer_storage_fn_clone_peerstorageerror(void*_Nonnull ptr, R
 void uniffi_peer_storage_fn_free_peerstorageerror(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_GREET
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_FN_FUNC_GREET
-RustBuffer uniffi_peer_storage_fn_func_greet(RustBuffer who, RustCallStatus *_Nonnull out_status
-);
-#endif
 #ifndef UNIFFI_FFIDEF_FFI_PEER_STORAGE_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_PEER_STORAGE_RUSTBUFFER_ALLOC
 RustBuffer ffi_peer_storage_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -580,12 +575,6 @@ void ffi_peer_storage_rust_future_free_void(uint64_t handle
 #ifndef UNIFFI_FFIDEF_FFI_PEER_STORAGE_RUST_FUTURE_COMPLETE_VOID
 #define UNIFFI_FFIDEF_FFI_PEER_STORAGE_RUST_FUTURE_COMPLETE_VOID
 void ffi_peer_storage_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_GREET
-#define UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_FUNC_GREET
-uint16_t uniffi_peer_storage_checksum_func_greet(void
-    
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_PEER_STORAGE_CHECKSUM_METHOD_PEERSTORAGECLIENT_INNER_START

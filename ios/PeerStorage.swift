@@ -890,13 +890,6 @@ fileprivate func uniffiFutureContinuationCallback(handle: UInt64, pollResult: In
         print("uniffiFutureContinuationCallback invalid handle")
     }
 }
-public func greet(who: String) -> String  {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_peer_storage_fn_func_greet(
-        FfiConverterString.lower(who),$0
-    )
-})
-}
 
 private enum InitializationResult {
     case ok
@@ -912,9 +905,6 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_peer_storage_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
-    }
-    if (uniffi_peer_storage_checksum_func_greet() != 9468) {
-        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_peer_storage_checksum_method_peerstorageclient_inner_start() != 63493) {
         return InitializationResult.apiChecksumMismatch

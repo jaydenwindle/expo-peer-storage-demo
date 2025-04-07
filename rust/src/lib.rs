@@ -1,9 +1,9 @@
 uniffi::setup_scaffolding!();
 
-use core::{error, fmt};
+use core::fmt;
 
 use iroh::{Endpoint, protocol::Router};
-use iroh_blobs::{ALPN, net_protocol::Blobs};
+use iroh_blobs::net_protocol::Blobs;
 use std::sync::OnceLock;
 use tokio::{runtime::Runtime, sync::Mutex};
 
@@ -51,6 +51,10 @@ impl PeerStorageClient {
             .map_err(|e| PeerStorageError::EndpointError(e.to_string()))?;
 
         let blobs = Blobs::memory().build(&endpoint);
+
+        // Log the node_id
+        let node_id = endpoint.node_id();
+        println!("Node ID: {}", node_id);
 
         let router = iroh::protocol::Router::builder(endpoint)
             .accept(iroh_blobs::ALPN, blobs.clone())
@@ -106,9 +110,4 @@ impl PeerStorageClient {
             self.inner_stop().await
         }
     }
-}
-
-#[uniffi::export]
-pub fn greet(who: String) -> String {
-    format!("Hello, {who}!")
 }
