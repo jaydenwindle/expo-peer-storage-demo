@@ -12,8 +12,3 @@ export type ChangeEventPayload = {
   value: string;
 };
 
-export type ExpoPeerStorageViewProps = {
-  url: string;
-  onLoad: (event: { nativeEvent: OnLoadEventPayload }) => void;
-  style?: StyleProp<ViewStyle>;
-};

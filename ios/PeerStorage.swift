@@ -454,6 +454,30 @@ public protocol PeerStorageClientProtocol: AnyObject, Sendable {
     func innerStop() async throws 
     
     /**
+     * Receives a file.
+     *
+     * Given a ticket (as a string) and a destination file path, this async method
+     * downloads the file and exports it to the specified location.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any operation fails.
+     */
+    func receive(ticketStr: String, filename: String) async throws 
+    
+    /**
+     * Sends a file.
+     *
+     * Given a file path as a string, this async method will hash the file (keeping it in place)
+     * and return a ticket string. The ticket can then be used to download the file.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any operation fails.
+     */
+    func send(filename: String) async throws  -> String
+    
+    /**
      * Starts the router process.
      *
      * This async method creates the endpoint, initializes the in‑memory blobs protocol,
@@ -572,6 +596,60 @@ open func innerStop()async throws   {
             completeFunc: ffi_peer_storage_rust_future_complete_void,
             freeFunc: ffi_peer_storage_rust_future_free_void,
             liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+    /**
+     * Receives a file.
+     *
+     * Given a ticket (as a string) and a destination file path, this async method
+     * downloads the file and exports it to the specified location.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any operation fails.
+     */
+open func receive(ticketStr: String, filename: String)async throws   {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_receive(
+                    self.uniffiClonePointer(),
+                    FfiConverterString.lower(ticketStr),FfiConverterString.lower(filename)
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_void,
+            completeFunc: ffi_peer_storage_rust_future_complete_void,
+            freeFunc: ffi_peer_storage_rust_future_free_void,
+            liftFunc: { $0 },
+            errorHandler: FfiConverterTypePeerStorageError__as_error_lift
+        )
+}
+    
+    /**
+     * Sends a file.
+     *
+     * Given a file path as a string, this async method will hash the file (keeping it in place)
+     * and return a ticket string. The ticket can then be used to download the file.
+     *
+     * # Errors
+     *
+     * Returns a `PeerStorageError` if any operation fails.
+     */
+open func send(filename: String)async throws  -> String  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_peer_storage_fn_method_peerstorageclient_send(
+                    self.uniffiClonePointer(),
+                    FfiConverterString.lower(filename)
+                )
+            },
+            pollFunc: ffi_peer_storage_rust_future_poll_rust_buffer,
+            completeFunc: ffi_peer_storage_rust_future_complete_rust_buffer,
+            freeFunc: ffi_peer_storage_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterString.lift,
             errorHandler: FfiConverterTypePeerStorageError__as_error_lift
         )
 }
@@ -910,6 +988,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_peer_storage_checksum_method_peerstorageclient_inner_stop() != 41732) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_receive() != 7227) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_peer_storage_checksum_method_peerstorageclient_send() != 61308) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_peer_storage_checksum_method_peerstorageclient_start() != 7415) {

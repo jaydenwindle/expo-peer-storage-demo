@@ -1,9 +1,16 @@
 uniffi::setup_scaffolding!();
 
 use core::fmt;
+use std::path::PathBuf;
 
 use iroh::{Endpoint, protocol::Router};
-use iroh_blobs::net_protocol::Blobs;
+use iroh_blobs::{
+    net_protocol::Blobs,
+    rpc::client::blobs::{MemClient, WrapOption},
+    store::{ExportFormat, ExportMode},
+    ticket::BlobTicket,
+    util::SetTagOption,
+};
 use std::sync::OnceLock;
 use tokio::{runtime::Runtime, sync::Mutex};
 
@@ -31,6 +38,7 @@ impl fmt::Display for PeerStorageError {
 #[derive(Debug, uniffi::Object)]
 pub struct PeerStorageClient {
     router: Mutex<Option<Router>>,
+    blobs_client: Mutex<Option<MemClient>>,
 }
 
 #[uniffi::export]
@@ -39,6 +47,7 @@ impl PeerStorageClient {
     pub fn new() -> Self {
         Self {
             router: Mutex::new(None),
+            blobs_client: Mutex::new(None),
         }
     }
 
@@ -62,8 +71,11 @@ impl PeerStorageClient {
             .await
             .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
 
-        let mut guard = self.router.lock().await;
-        *guard = Some(router);
+        let mut router_guard = self.router.lock().await;
+        *router_guard = Some(router);
+
+        let mut blobs_guard = self.blobs_client.lock().await;
+        *blobs_guard = Some(blobs.client().clone());
         Ok(())
     }
 
@@ -109,5 +121,94 @@ impl PeerStorageClient {
         } else {
             self.inner_stop().await
         }
+    }
+
+    /// Sends a file.
+    ///
+    /// Given a file path as a string, this async method will hash the file (keeping it in place)
+    /// and return a ticket string. The ticket can then be used to download the file.
+    ///
+    /// # Errors
+    ///
+    /// Returns a `PeerStorageError` if any operation fails.
+    pub async fn send(&self, filename: String) -> Result<String, PeerStorageError> {
+        // Parse the input filename and get the absolute path.
+        let path: PathBuf = filename
+            .parse::<PathBuf>()
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        // Retrieve the blobs client.
+        let blobs_client_guard = self.blobs_client.lock().await;
+        let client = blobs_client_guard.as_ref().ok_or_else(|| {
+            PeerStorageError::RouterError("Blobs client not initialized".to_string())
+        })?;
+
+        // Add the file from the given path.
+        let blob = client
+            .add_from_path(path, true, SetTagOption::Auto, WrapOption::NoWrap)
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?
+            .finish()
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        // Retrieve the router to get the node id.
+        let router_guard = self.router.lock().await;
+        let router = router_guard
+            .as_ref()
+            .ok_or_else(|| PeerStorageError::RouterError("Router not initialized".to_string()))?;
+        let node_id = router.endpoint().node_id();
+
+        // Create a BlobTicket.
+        let ticket = BlobTicket::new(node_id.into(), blob.hash, blob.format)
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        Ok(ticket.to_string())
+    }
+
+    /// Receives a file.
+    ///
+    /// Given a ticket (as a string) and a destination file path, this async method
+    /// downloads the file and exports it to the specified location.
+    ///
+    /// # Errors
+    ///
+    /// Returns a `PeerStorageError` if any operation fails.
+    pub async fn receive(
+        &self,
+        ticket_str: String,
+        filename: String,
+    ) -> Result<(), PeerStorageError> {
+        let path: PathBuf = filename
+            .parse::<PathBuf>()
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+        let ticket: BlobTicket = ticket_str
+            .parse::<BlobTicket>()
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        let blobs_client_guard = self.blobs_client.lock().await;
+        let client = blobs_client_guard.as_ref().ok_or_else(|| {
+            PeerStorageError::RouterError("Blobs client not initialized".to_string())
+        })?;
+
+        // Download the file.
+        client
+            .download(ticket.hash(), ticket.node_addr().clone())
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?
+            .finish()
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        // Export (copy) the file to the destination.
+        client
+            .export(ticket.hash(), path, ExportFormat::Blob, ExportMode::Copy)
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?
+            .finish()
+            .await
+            .map_err(|e| PeerStorageError::RouterError(e.to_string()))?;
+
+        Ok(())
     }
 }

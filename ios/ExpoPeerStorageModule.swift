@@ -38,32 +38,24 @@ public class ExpoPeerStorageModule: Module {
           print("Router started successfully.")
           
           // You can perform any additional tasks here while the router is running.
+          let fileURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent("Cargo.toml").absoluteString
+          try await client.receive(ticketStr:"blobacqbqoh6t6oybbjmssl6rom6lv23kidwslcf4lqf3xhshoslq46qyaaaad5bfwozhwaylapyrm3q47gdonb255ow5aqslofz5zc4zeerhmwvm", filename: fileURL!)
+          print("File received successfully.")
           
           // Stop the router process, gracefully shutting it down.
           // try await client.stop()
           // print("Router stopped successfully.")
+      } catch let error as LocalizedError {
+          print("Error: \(error.errorDescription ?? "No description available")")
       } catch {
           // Handle any errors thrown during start or stop.
-          print("An error occurred: \(error)")
+          print("An error occurred: \(error) \(error)")
       }
 
       // Send an event to JavaScript.
       self.sendEvent("onChange", [
         "value": value
       ])
-    }
-
-    // Enables the module to be used as a native view. Definition components that are accepted as part of the
-    // view definition: Prop, Events.
-    View(ExpoPeerStorageView.self) {
-      // Defines a setter for the `url` prop.
-      Prop("url") { (view: ExpoPeerStorageView, url: URL) in
-        if view.webView.url != url {
-          view.webView.load(URLRequest(url: url))
-        }
-      }
-
-      Events("onLoad")
     }
   }
 }

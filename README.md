@@ -1,6 +1,8 @@
 # expo-peer-storage
 
-peer-to-peer file storage using iroh blobs
+experimental peer-to-peer file storage using iroh blobs
+
+very alpha - don't use this in production
 
 # API documentation
 
